@@ -1,0 +1,3 @@
+#!/bin/bash
+echo "Buscando hardware Android por USB..."
+lsusb 2>/dev/null || echo "lsusb no disponible."
