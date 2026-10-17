@@ -34,6 +34,9 @@ jobs:
           java-version: '17'
           cache: gradle
 
+      - name: Validate helper script syntax
+        run: bash -n scripts/detect-device
+
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 

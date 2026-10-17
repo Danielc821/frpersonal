@@ -1,8 +1,12 @@
 # Informe de auditoría y cambios — FR Personal
 
+## Estado
+
+La revisión y los cambios descritos en este informe se incorporaron a la rama `main`. La ejecución de GitHub Actions debe consultarse para confirmar los resultados de compilación y pruebas; no se debe interpretar el push como una validación exitosa.
+
 ## Alcance
 
-Auditoría inicial del repositorio `Danielc821/frpersonal` y correcciones dirigidas a convertir la interfaz simulada en una herramienta de diagnóstico local para Android, compatible con el trabajo del usuario desde el teléfono.
+Aplicación Android Java para diagnóstico local en el propio teléfono, periféricos USB y conectividad, con orientación para recuperación autorizada. El entorno operativo del usuario incluye Termux, ADB Shell y Shizuku/rish, que conservan identidades y permisos separados.
 
 ## Hallazgos previos
 
@@ -13,20 +17,26 @@ Auditoría inicial del repositorio `Danielc821/frpersonal` y correcciones dirigi
 5. La vista XML existía, pero MainActivity construía la interfaz en código; el recurso no se utilizaba.
 6. El script `scripts/detect-device` usaba `lsusb`, que no se garantiza en Termux y no detecta por sí solo los dispositivos USB accesibles por la API Android.
 
-## Cambios preparados
+## Cambios incorporados
 
-- Sustituir botones de bypass simulados por diagnóstico local, enumeración USB, estado de red, informe compartible y guía de recuperación autorizada.
-- Añadir una clase de formato de diagnóstico aislada para poder probarla con JUnit.
-- Añadir pruebas unitarias para información del dispositivo, valores ausentes y formato VID/PID.
-- Retirar permisos innecesarios y la declaración de escritura de ajustes seguros.
-- Limpiar la configuración Gradle obsoleta.
-- Actualizar CI para ejecutar pruebas, lint, compilación debug/release y publicar los APK como artefactos.
-- Añadir documentación de funciones, límites y pasos de compilación.
+- Reemplazo de los botones simulados por diagnóstico local, enumeración USB, estado de red, informe compartible y guía de recuperación autorizada.
+- Clase de formato de diagnóstico aislada para facilitar pruebas unitarias.
+- Pruebas unitarias para información del dispositivo, valores ausentes y formato VID/PID.
+- Retirada de permisos innecesarios y de `WRITE_SECURE_SETTINGS`.
+- Limpieza de la configuración Gradle obsoleta.
+- Workflow CI con validación del wrapper, sintaxis del script, pruebas unitarias, Android lint, compilaciones debug/release y artefactos.
+- Script `scripts/detect-device` adaptado para revisar las propiedades Android disponibles, comprobar si `adb` y `rish` están en PATH y listar los dispositivos visibles por el servidor ADB local. No ejecuta rish automáticamente.
+- Documentación de uso, alcance y límites.
 
-## Límites de validación
+## Límites funcionales y de validación
 
-La compilación en CI verifica código y empaquetado, no el comportamiento físico con cada adaptador OTG o dispositivo. Es necesaria una prueba en el teléfono objetivo para verificar detección USB real. El APK release de CI es unsigned. No se incluyen mecanismos de elusión de FRP o de verificación de cuenta.
+- Enumerar un dispositivo USB no significa que la aplicación tenga permiso para intercambiar datos con él.
+- Una aplicación Android ordinaria no puede consultar por sí sola los dispositivos conectados a una sesión ADB externa de Termux.
+- La presencia de Shizuku no concede root ni elimina las restricciones de SELinux o Android.
+- La aplicación no incluye mecanismos para eludir FRP, saltarse la verificación de cuenta o retirar protecciones antirrestablecimiento.
+- La compilación en CI no sustituye una prueba física con el teléfono, adaptador OTG y dispositivo externo.
+- El APK release generado por CI es unsigned y no está listo para distribución directa.
 
-## Pendiente de validación en GitHub Actions
+## Validación final
 
-El resultado final debe confirmarse después del push, comprobando el estado del workflow de la nueva revisión. No declarar la CI como satisfactoria hasta que GitHub Actions termine en verde.
+Registrar aquí el resultado real del workflow de GitHub Actions asociado al commit final, incluidas pruebas, lint, debug/release y disponibilidad de artefactos.

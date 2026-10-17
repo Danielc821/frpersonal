@@ -1,3 +1,43 @@
-#!/bin/bash
-echo "Buscando hardware Android por USB..."
-lsusb 2>/dev/null || echo "lsusb no disponible."
+#!/usr/bin/env bash
+set -u
+
+printf '%s\n' 'FR Personal - diagnóstico del entorno local'
+printf 'Fecha: %s\n' "$(date '+%Y-%m-%d %H:%M:%S %z' 2>/dev/null || date)"
+printf 'Sistema: %s\n' "$(uname -srm 2>/dev/null || printf 'no disponible')"
+
+if [[ -n "${PREFIX:-}" ]]; then
+    printf 'Entorno Termux: detectado (PREFIX=%s)\n' "$PREFIX"
+else
+    printf '%s\n' 'Entorno Termux: no confirmado'
+fi
+
+if command -v getprop >/dev/null 2>&1; then
+    printf '\n%s\n' '--- Propiedades Android ---'
+    for property in ro.product.manufacturer ro.product.model ro.build.version.release ro.build.version.sdk; do
+        value="$(getprop "$property" 2>/dev/null || true)"
+        printf '%s: %s\n' "$property" "${value:-no disponible}"
+    done
+else
+    printf '\n%s\n' 'getprop no está disponible en este entorno.'
+fi
+
+printf '\n%s\n' '--- Herramientas disponibles ---'
+for tool in adb rish; do
+    if command -v "$tool" >/dev/null 2>&1; then
+        printf '%s: disponible (%s)\n' "$tool" "$(command -v "$tool")"
+    else
+        printf '%s: no encontrado en PATH\n' "$tool"
+    fi
+done
+
+if command -v adb >/dev/null 2>&1; then
+    printf '\n%s\n' '--- Dispositivos visibles para el servidor ADB local ---'
+    if ! adb devices -l; then
+        printf '%s\n' 'No se pudo consultar el servidor ADB. Comprueba su estado y la conexión.'
+    fi
+    printf '%s\n' 'Nota: una lista vacía no prueba que el USB OTG esté averiado; depende del modo host y de la configuración ADB.'
+else
+    printf '\n%s\n' 'ADB no está instalado o no está disponible en PATH; instala/activa la herramienta solo si la necesitas.'
+fi
+
+printf '\n%s\n' 'rish no se ejecuta automáticamente. Si está disponible, inicia la sesión de Shizuku de forma explícita y verifica el UID/contexto antes de usar comandos.'
