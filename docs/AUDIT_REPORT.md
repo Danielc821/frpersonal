@@ -2,41 +2,39 @@
 
 ## Estado
 
-La revisión y los cambios descritos en este informe se incorporaron a la rama `main`. La ejecución de GitHub Actions debe consultarse para confirmar los resultados de compilación y pruebas; no se debe interpretar el push como una validación exitosa.
-
-## Alcance
-
-Aplicación Android Java para diagnóstico local en el propio teléfono, periféricos USB y conectividad, con orientación para recuperación autorizada. El entorno operativo del usuario incluye Termux, ADB Shell y Shizuku/rish, que conservan identidades y permisos separados.
+Los cambios están incorporados a `main`. Las pruebas unitarias de la primera ejecución de CI terminaron correctamente; esa ejecución se canceló durante Android Lint por un nuevo push. El resultado final de CI debe verificarse en la ejecución asociada al commit más reciente.
 
 ## Hallazgos previos
 
-1. Los botones de Samsung, Xiaomi y Motorola solo actualizaban el texto de estado y mostraban un Toast; no ejecutaban operaciones de diagnóstico.
-2. No existía enumeración real de dispositivos USB desde la aplicación.
-3. El manifiesto declaraba `WRITE_SECURE_SETTINGS`, permiso privilegiado que no se obtiene por declararlo.
-4. `gradle.properties` contenía opciones de Kotlin/KAPT/Compose no utilizadas por el código Java visible y una supresión de SDK incoherente.
-5. La vista XML existía, pero MainActivity construía la interfaz en código; el recurso no se utilizaba.
-6. El script `scripts/detect-device` usaba `lsusb`, que no se garantiza en Termux y no detecta por sí solo los dispositivos USB accesibles por la API Android.
+1. Los botones de Samsung, Xiaomi y Motorola solo cambiaban el estado y mostraban un Toast; no ejecutaban diagnósticos.
+2. No existía enumeración USB real desde la aplicación.
+3. El manifiesto declaraba `WRITE_SECURE_SETTINGS`, pero declararlo no concede ese permiso privilegiado.
+4. `gradle.properties` contenía opciones Kotlin/KAPT/Compose que no corresponden al código Java visible.
+5. Existía un layout XML que no utilizaba MainActivity.
+6. El script de detección dependía de `lsusb`, no garantizado en Termux.
+7. El atributo `package` del manifiesto estaba duplicado respecto al namespace Gradle.
 
 ## Cambios incorporados
 
-- Reemplazo de los botones simulados por diagnóstico local, enumeración USB, estado de red, informe compartible y guía de recuperación autorizada.
-- Clase de formato de diagnóstico aislada para facilitar pruebas unitarias.
-- Pruebas unitarias para información del dispositivo, valores ausentes y formato VID/PID.
-- Retirada de permisos innecesarios y de `WRITE_SECURE_SETTINGS`.
+- Panel funcional de diagnóstico local: información del dispositivo, enumeración USB, conectividad e informe de texto compartible.
+- Guía de recuperación autorizada y explicación de las diferencias entre la aplicación Android, Termux, ADB Shell y Shizuku/rish.
+- Retirada de permisos innecesarios, incluido `WRITE_SECURE_SETTINGS`, y eliminación de declaraciones USB heredadas que no se usaban.
+- Corrección del manifiesto y del nombre visible de la aplicación.
+- Clase de formato de diagnóstico y cuatro pruebas unitarias para información del dispositivo, valores ausentes y formato VID/PID.
 - Limpieza de la configuración Gradle obsoleta.
-- Workflow CI con validación del wrapper, sintaxis del script, pruebas unitarias, Android lint, compilaciones debug/release y artefactos.
-- Script `scripts/detect-device` adaptado para revisar las propiedades Android disponibles, comprobar si `adb` y `rish` están en PATH y listar los dispositivos visibles por el servidor ADB local. No ejecuta rish automáticamente.
-- Documentación de uso, alcance y límites.
+- Workflow con validación del wrapper, comprobación sintáctica del script, pruebas unitarias, Android Lint, compilaciones debug/release y carga de artefactos.
+- Script Termux que informa de propiedades Android disponibles, detecta si `adb` y `rish` están en PATH y consulta la lista del servidor ADB local. No inicia rish ni ejecuta comandos privilegiados automáticamente.
+- README con requisitos, funciones y límites.
 
-## Límites funcionales y de validación
+## Límites funcionales
 
-- Enumerar un dispositivo USB no significa que la aplicación tenga permiso para intercambiar datos con él.
-- Una aplicación Android ordinaria no puede consultar por sí sola los dispositivos conectados a una sesión ADB externa de Termux.
-- La presencia de Shizuku no concede root ni elimina las restricciones de SELinux o Android.
-- La aplicación no incluye mecanismos para eludir FRP, saltarse la verificación de cuenta o retirar protecciones antirrestablecimiento.
-- La compilación en CI no sustituye una prueba física con el teléfono, adaptador OTG y dispositivo externo.
-- El APK release generado por CI es unsigned y no está listo para distribución directa.
+- La aplicación enumera periféricos USB mediante Android UsbManager. Detectarlos no concede automáticamente permiso para intercambiar datos ni permite controlar cualquier dispositivo.
+- Una app Android normal no puede inspeccionar por sí sola la sesión ADB externa de Termux.
+- Shizuku no equivale a root y conserva restricciones de Android/SELinux.
+- No se incluyen mecanismos para eludir FRP ni evitar la verificación de cuenta.
+- CI no sustituye las pruebas físicas con el teléfono, adaptador OTG y dispositivo externo.
+- El APK release del workflow es unsigned; no está firmado para distribución.
 
-## Validación final
+## Validación
 
-Registrar aquí el resultado real del workflow de GitHub Actions asociado al commit final, incluidas pruebas, lint, debug/release y disponibilidad de artefactos.
+Registrar el resultado del workflow asociado al commit final: pruebas, lint, builds y artefactos. Hasta confirmar su conclusión, no declarar el pipeline completo como exitoso.
